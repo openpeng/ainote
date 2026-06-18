@@ -13,20 +13,21 @@ export function initToolbar(callbacks = {}) {
   const container = document.getElementById('ainote-toolbar-actions');
   if (!container) return;
 
-  function btn(text, title, onClick, id) {
+  function btn(text, title, onClick, id, ariaLabel) {
     const b = document.createElement('button');
     b.textContent = text;
     b.title = title;
     b.className = 'ainote-toolbar-btn';
     if (id) b.id = id;
+    if (ariaLabel) b.setAttribute('aria-label', ariaLabel);
     b.addEventListener('click', onClick);
     return b;
   }
 
-  container.appendChild(btn('📝 渲染', '渲染当前文件 (Ctrl+Shift+R)', () => callbacks.onRender?.()));
-  container.appendChild(btn('✏️ 编辑器', '切换编辑器模式 (Ctrl+Shift+E)', () => toggleEditorMode(callbacks)));
-  container.appendChild(btn('📄 导出PDF', '导出为 PDF (Ctrl+Shift+D)', () => exportToPDF()));
-  container.appendChild(btn('⚙️ 设置', '打开设置面板', () => callbacks.onSettings?.(), 'ainote-btn-settings'));
+  container.appendChild(btn('📝 渲染', '渲染当前文件 (Ctrl+Shift+R)', () => callbacks.onRender?.(), null, '渲染 Markdown 内容'));
+  container.appendChild(btn('✏️ 编辑器', '切换编辑器模式 (Ctrl+Shift+E)', () => toggleEditorMode(callbacks), null, '切换编辑器模式'));
+  container.appendChild(btn('📄 导出PDF', '导出为 PDF (Ctrl+Shift+D)', () => exportToPDF(), null, '导出为 PDF 文件'));
+  container.appendChild(btn('⚙️ 设置', '打开设置面板', () => callbacks.onSettings?.(), 'ainote-btn-settings', '打开设置面板'));
 
   // 快捷键
   document.addEventListener('keydown', (e) => {

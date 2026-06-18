@@ -38,7 +38,7 @@ class RendererRegistry {
    */
   getApplicable(container) {
     return this._renderers.filter(r => {
-      try { return r.detect(container); } catch (e) { return false; }
+      try { return r.detect(container); } catch (_e) { return false; }
     });
   }
 
@@ -50,7 +50,9 @@ class RendererRegistry {
       try {
         const re = new RegExp(r.filePattern, 'i');
         if (re.test(pathname)) return r;
-      } catch (e) {}
+      } catch (_e) {
+        // 匹配失败时跳过该渲染器
+      }
     }
     return null;
   }
@@ -61,6 +63,52 @@ class RendererRegistry {
 
   getStandaloneAll() {
     return [...this._standaloneRenderers];
+  }
+
+  /**
+   * 通过 ID 获取渲染器
+   */
+  getById(id) {
+    return this._renderers.find(r => r.id === id) || this._standaloneRenderers.find(r => r.id === id) || null;
+  }
+
+  /**
+   * 检查渲染器是否已注册
+   */
+  has(id) {
+    return this.getById(id) !== null;
+  }
+
+  /**
+   * 通过 ID 注销代码块渲染器
+   */
+  unregister(id) {
+    const idx = this._renderers.findIndex(r => r.id === id);
+    if (idx !== -1) {
+      this._renderers.splice(idx, 1);
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * 通过 ID 注销独立渲染器
+   */
+  unregisterStandalone(id) {
+    const idx = this._standaloneRenderers.findIndex(r => r.id === id);
+    if (idx !== -1) {
+      this._standaloneRenderers.splice(idx, 1);
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * 清空所有渲染器（用于测试/重置）
+   */
+  clear() {
+    this._renderers = [];
+    this._standaloneRenderers = [];
   }
 }
 

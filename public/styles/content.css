@@ -100,9 +100,9 @@
 }
 
 #ainote-rendered pre code {
-  ackground: transparent;
-  order: none;
-  ont-weight: normal;
+  background: transparent;
+  border: none;
+  font-weight: normal;
   padding: 0;
 }
 
@@ -370,6 +370,12 @@
   background: rgba(27,31,35,0.05);
 }
 
+#ainote-rendered.ainote-theme-github pre code {
+  background: transparent;
+  border: none;
+  font-weight: normal;
+}
+
 #ainote-rendered.ainote-theme-github a {
   color: #0366d6;
 }
@@ -402,6 +408,12 @@
   border-radius: 6px;
 }
 
+#ainote-rendered.ainote-theme-vuepress pre code {
+  background: transparent;
+  border: none;
+  font-weight: normal;
+}
+
 /* GitBook 主题 */
 #ainote-rendered.ainote-theme-gitbook {
   font-family: 'Open Sans', 'Clear Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -428,6 +440,217 @@
   background: #f7f7f7;
   border: 1px solid #e7e7e7;
   border-radius: 4px;
+}
+
+#ainote-rendered.ainote-theme-gitbook pre code {
+  background: transparent;
+  border: none;
+  font-weight: normal;
+}
+
+/* Ant Design 主题 */
+#ainote-rendered.ainote-theme-antd {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color: rgba(0, 0, 0, 0.88);
+  background: #ffffff;
+}
+
+#ainote-rendered.ainote-theme-antd h1,
+#ainote-rendered.ainote-theme-antd h2 {
+  color: rgba(0, 0, 0, 0.88);
+  font-weight: 600;
+}
+
+#ainote-rendered.ainote-theme-antd h1 {
+  font-size: 2em;
+  border-bottom: 1px solid #f0f0f0;
+  padding-bottom: 0.3em;
+}
+
+#ainote-rendered.ainote-theme-antd h2 {
+  border-bottom: 1px solid #f0f0f0;
+  padding-bottom: 0.3em;
+}
+
+#ainote-rendered.ainote-theme-antd a {
+  color: #1677ff;
+}
+
+#ainote-rendered.ainote-theme-antd a:hover {
+  color: #4096ff;
+}
+
+#ainote-rendered.ainote-theme-antd pre {
+  background: #f5f5f5;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+}
+
+#ainote-rendered.ainote-theme-antd code {
+  background: rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 4px;
+}
+
+#ainote-rendered.ainote-theme-antd pre code {
+  background: transparent;
+  border: none;
+  font-weight: normal;
+}
+
+#ainote-rendered.ainote-theme-antd blockquote {
+  background: #fafafa;
+  border-left: 4px solid #f0f0f0;
+}
+
+#ainote-rendered.ainote-theme-antd table th {
+  background: #fafafa;
+  color: rgba(0, 0, 0, 0.88);
+  font-weight: 600;
+}
+
+#ainote-rendered.ainote-theme-antd tr:nth-child(even) {
+  background: #fafafa;
+}
+
+/* Tailwind CSS 主题 */
+#ainote-rendered.ainote-theme-tailwind {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #111827;
+  background: #ffffff;
+}
+
+#ainote-rendered.ainote-theme-tailwind h1,
+#ainote-rendered.ainote-theme-tailwind h2 {
+  font-weight: 700;
+  color: #111827;
+}
+
+#ainote-rendered.ainote-theme-tailwind h1 {
+  font-size: 2.25em;
+  letter-spacing: -0.025em;
+}
+
+#ainote-rendered.ainote-theme-tailwind h2 {
+  font-size: 1.5em;
+  border-bottom: 2px solid #e5e7eb;
+  padding-bottom: 0.5em;
+}
+
+#ainote-rendered.ainote-theme-tailwind a {
+  color: #06b6d4;
+  text-decoration: none;
+}
+
+#ainote-rendered.ainote-theme-tailwind a:hover {
+  color: #0891b2;
+  text-decoration: underline;
+}
+
+#ainote-rendered.ainote-theme-tailwind pre {
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+}
+
+#ainote-rendered.ainote-theme-tailwind code {
+  background: #f3f4f6;
+  color: #1e293b;
+  padding: 0.125rem 0.25rem;
+  border-radius: 0.25rem;
+  font-size: 0.875em;
+}
+
+#ainote-rendered.ainote-theme-tailwind pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  border-radius: 0;
+  font-size: inherit;
+  font-weight: normal;
+}
+
+#ainote-rendered.ainote-theme-tailwind blockquote {
+  background: #f9fafb;
+  border-left: 4px solid #06b6d4;
+  color: #374151;
+}
+
+#ainote-rendered.ainote-theme-tailwind table th {
+  background: #f9fafb;
+  color: #111827;
+  font-weight: 600;
+}
+
+#ainote-rendered.ainote-theme-tailwind tr:nth-child(even) {
+  background: #f9fafb;
+}
+
+/* Material Design 主题 */
+#ainote-rendered.ainote-theme-material {
+  font-family: 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  color: #212121;
+  background: #fafafa;
+}
+
+#ainote-rendered.ainote-theme-material h1,
+#ainote-rendered.ainote-theme-material h2 {
+  font-weight: 400;
+  color: #212121;
+}
+
+#ainote-rendered.ainote-theme-material h1 {
+  font-size: 2.125em;
+  letter-spacing: -0.01em;
+}
+
+#ainote-rendered.ainote-theme-material h2 {
+  font-size: 1.5em;
+  border-bottom: 1px solid #e0e0e0;
+  padding-bottom: 0.3em;
+}
+
+#ainote-rendered.ainote-theme-material a {
+  color: #6200ee;
+  text-decoration: none;
+}
+
+#ainote-rendered.ainote-theme-material a:hover {
+  color: #3700b3;
+}
+
+#ainote-rendered.ainote-theme-material pre {
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+#ainote-rendered.ainote-theme-material code {
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 2px;
+}
+
+#ainote-rendered.ainote-theme-material pre code {
+  background: transparent;
+  border: none;
+  font-weight: normal;
+}
+
+#ainote-rendered.ainote-theme-material blockquote {
+  background: #ffffff;
+  border-left: 4px solid #6200ee;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+#ainote-rendered.ainote-theme-material table th {
+  background: #f5f5f5;
+  color: rgba(0, 0, 0, 0.87);
+  font-weight: 500;
+}
+
+#ainote-rendered.ainote-theme-material tr:nth-child(even) {
+  background: #f5f5f5;
 }
 
 /* ============================================
@@ -832,6 +1055,12 @@
 }
 
 .theme-dot.orange { background: linear-gradient(135deg, #ff6f00, #ffb300); }
+.theme-dot.github { background: #2da44e; }
+.theme-dot.vuepress { background: #3eaf7c; }
+.theme-dot.gitbook { background: #3884ff; }
+.theme-dot.antd { background: #1677ff; }
+.theme-dot.tailwind { background: #06b6d4; }
+.theme-dot.material { background: #6200ee; }
 .theme-dot.dracula { background: #bd93f9; }
 .theme-dot.nord { background: #88c0d0; }
 .theme-dot.gruvbox { background: #d79921; }

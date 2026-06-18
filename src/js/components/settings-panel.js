@@ -43,6 +43,9 @@ function createPanel() {
         <option value="github">GitHub</option>
         <option value="vuepress">VuePress</option>
         <option value="gitbook">GitBook</option>
+        <option value="antd">Ant Design</option>
+        <option value="tailwind">Tailwind CSS</option>
+        <option value="material">Material</option>
       </select>
     </div>
 

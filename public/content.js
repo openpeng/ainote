@@ -28,6 +28,16 @@
     return div.innerHTML;
   }
 
+  // 共享按钮创建工具函数
+  function mkBtn(id, text, color, onClick) {
+    const btn = document.createElement('button');
+    btn.id = id;
+    btn.textContent = text;
+    btn.style.cssText = 'padding:8px 16px;border:none;border-radius:6px;background:' + color + ';color:#fff;font-size:14px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.3);white-space:nowrap;';
+    btn.addEventListener('click', onClick);
+    return btn;
+  }
+
   let originalContent = null;
   let isRendered = false;
   let currentMarkdownText = ''; // 保存当前 Markdown 文本（用于编辑器模式）
@@ -266,15 +276,6 @@
     const bar = document.createElement('div');
     bar.id = 'ainote-toolbar';
     bar.style.cssText = 'position:fixed;bottom:20px;right:20px;display:flex;gap:8px;z-index:999999;';
-
-    function mkBtn(id, text, color, onClick) {
-      const btn = document.createElement('button');
-      btn.id = id;
-      btn.textContent = text;
-      btn.style.cssText = `padding:8px 16px;border:none;border-radius:6px;background:${color};color:#fff;font-size:14px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.3);white-space:nowrap;`;
-      btn.addEventListener('click', onClick);
-      return btn;
-    }
 
     const btnRender = mkBtn('ainote-btn-render', '📦 渲染 ' + name, '#1a73e8', () => renderStandaloneFormat());
     const btnReset  = mkBtn('ainote-btn-reset', '🔙 恢复', '#ea4335', () => resetPage());
@@ -593,6 +594,12 @@
   // ========== 浮动主题切换器 ==========
   const THEME_OPTIONS = [
     { id: 'orange', label: '橙黄醒目', icon: '🔥', dotClass: 'orange' },
+    { id: 'github', label: 'GitHub', icon: '🐙', dotClass: 'github' },
+    { id: 'vuepress', label: 'VuePress', icon: '💚', dotClass: 'vuepress' },
+    { id: 'gitbook', label: 'GitBook', icon: '📘', dotClass: 'gitbook' },
+    { id: 'antd', label: 'Ant Design', icon: '🐜', dotClass: 'antd' },
+    { id: 'tailwind', label: 'Tailwind CSS', icon: '🌊', dotClass: 'tailwind' },
+    { id: 'material', label: 'Material', icon: '🎨', dotClass: 'material' },
     { id: 'dracula', label: 'Dracula', icon: '🧛', dotClass: 'dracula' },
     { id: 'nord', label: 'Nord', icon: '❄️', dotClass: 'nord' },
     { id: 'gruvbox', label: 'Gruvbox', icon: '📜', dotClass: 'gruvbox' },
@@ -600,10 +607,18 @@
     { id: 'tokyonight', label: 'Tokyo Night', icon: '🌃', dotClass: 'tokyonight' },
   ];
 
+  var _themeSwitcherDocHandler = null;
+
   function createThemeSwitcher(container) {
     // 避免重复创建
     var existing = document.getElementById('ainote-theme-switcher');
     if (existing) existing.remove();
+
+    // 清除旧的文档点击处理器，防止内存泄漏
+    if (_themeSwitcherDocHandler) {
+      document.removeEventListener('click', _themeSwitcherDocHandler);
+      _themeSwitcherDocHandler = null;
+    }
 
     var currentTheme = settings.theme || 'orange';
     var info = THEME_OPTIONS.find(function(t) { return t.id === currentTheme; }) || THEME_OPTIONS[0];
@@ -649,10 +664,11 @@
       });
     }
 
-    // 点击外部关闭
-    document.addEventListener('click', function() {
+    // 点击外部关闭（使用具名函数引用，可正确移除）
+    _themeSwitcherDocHandler = function() {
       dropdown.classList.remove('open');
-    });
+    };
+    document.addEventListener('click', _themeSwitcherDocHandler);
 
     container.appendChild(wrapper);
   }
@@ -904,6 +920,11 @@
       tocPanelEl = null;
       tocIsOpen = false;
     }
+    // 清除主题切换器的文档级点击监听
+    if (_themeSwitcherDocHandler) {
+      document.removeEventListener('click', _themeSwitcherDocHandler);
+      _themeSwitcherDocHandler = null;
+    }
     if (originalContent) {
       document.body.innerHTML = originalContent;
       isRendered = false;
@@ -993,15 +1014,6 @@
     const bar = document.createElement('div');
     bar.id = 'ainote-toolbar';
     bar.style.cssText = 'position:fixed;bottom:20px;right:20px;display:flex;gap:8px;z-index:999999;';
-
-    function mkBtn(id, text, color, onClick) {
-      const btn = document.createElement('button');
-      btn.id = id;
-      btn.textContent = text;
-      btn.style.cssText = `padding:8px 16px;border:none;border-radius:6px;background:${color};color:#fff;font-size:14px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.3);white-space:nowrap;`;
-      btn.addEventListener('click', onClick);
-      return btn;
-    }
 
     const btnReset = mkBtn('ainote-btn-reset', '🔙 查看原始 XML', '#ea4335', () => resetPage());
     bar.appendChild(btnReset);
@@ -1158,15 +1170,6 @@
     const bar = document.createElement('div');
     bar.id = 'ainote-toolbar';
     bar.style.cssText = 'position:fixed;bottom:20px;right:20px;display:flex;gap:8px;z-index:999999;';
-
-    function mkBtn(id, text, color, onClick) {
-      const btn = document.createElement('button');
-      btn.id = id;
-      btn.textContent = text;
-      btn.style.cssText = `padding:8px 16px;border:none;border-radius:6px;background:${color};color:#fff;font-size:14px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.3);white-space:nowrap;`;
-      btn.addEventListener('click', onClick);
-      return btn;
-    }
 
     const btnRender = mkBtn('ainote-btn-render', '📝 渲染', '#1a73e8', () => renderMarkdown());
     const btnEditor = mkBtn('ainote-btn-editor', '✏️ 编辑器', '#34a853', () => toggleEditorMode());

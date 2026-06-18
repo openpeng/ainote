@@ -61,7 +61,7 @@ class Settings {
         Object.assign(this._data, parsed);
       }
     } catch (e) {
-      console.warn('[AINote] 设置加载失败，使用默认值');
+      console.warn('[AINote] 设置加载失败，使用默认值:', e);
     }
   }
 
@@ -69,13 +69,16 @@ class Settings {
     try {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(this._data));
     } catch (e) {
-      console.warn('[AINote] 设置保存失败');
+      console.warn('[AINote] 设置保存失败:', e);
     }
   }
 
   _notify(change) {
     for (const fn of this._listeners) {
-      try { fn(change, this._data); } catch (e) {}
+      try { fn(change, this._data); } catch (e) {
+        // 单个监听器失败不应影响其他监听器
+        console.warn('[AINote] 设置变更监听器异常:', e);
+      }
     }
   }
 }

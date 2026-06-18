@@ -157,6 +157,9 @@ async function renderContent(text, fileName = '') {
   // 图表缩放（Mermaid/PlantUML/Graphviz 等点击放大）
   initDiagramZoom(container);
 
+  // 无障碍属性注入
+  addSvgA11y();
+
   // 恢复 MD 主题属性（innerHTML 替换会丢失）
   const mdTheme = settings.get('mdTheme') || 'orange';
   container.setAttribute('data-md-theme', mdTheme);
@@ -218,6 +221,8 @@ function initScrollSpy() {
 }
 function generateTOC() {
   const tocContainer = document.getElementById('toc');
+  tocContainer.setAttribute('role', 'navigation');
+  tocContainer.setAttribute('aria-label', '文档目录');
   const headings = document.querySelectorAll('#markdown-body h1, #markdown-body h2, #markdown-body h3');
   if (!headings.length) {
     tocContainer.innerHTML = '<p class="toc-empty">打开文件后显示目录</p>';
@@ -260,18 +265,39 @@ function generateTOC() {
 }
 
 // ========== 代码块复制按钮 ==========
+/**
+ * 为渲染后的 SVG 图表添加无障碍属性
+ */
+function addSvgA11y() {
+  const container = document.getElementById('markdown-body');
+  if (!container) return;
+  const svgs = container.querySelectorAll('svg:not([role])');
+  svgs.forEach(svg => {
+    // 查找最近的代码块以获取图表类型
+    const wrapper = svg.closest('.mermaid-svg, .plantuml-chart, .graphviz-chart, .d2-chart, .wavedrom-chart, .nomnoml-chart, .vega-chart');
+    const type = wrapper ? wrapper.className.replace('-chart', '').replace('-svg', '') : '';
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', type ? `${type} 图表` : '图表');
+  });
+}
+
 function addCopyButtons() {
   const codes = document.querySelectorAll('#markdown-body pre');
   codes.forEach(pre => {
     if (pre.querySelector('.copy-btn')) return;
     const btn = document.createElement('button');
     btn.className = 'copy-btn';
+    btn.setAttribute('aria-label', '复制代码');
     btn.textContent = '📋 复制';
     btn.onclick = () => {
       const code = pre.querySelector('code') || pre;
       navigator.clipboard.writeText(code.textContent).then(() => {
         btn.textContent = '✅ 已复制';
-        setTimeout(() => (btn.textContent = '📋 复制'), 2000);
+        btn.setAttribute('aria-label', '已复制到剪贴板');
+        setTimeout(() => {
+          btn.textContent = '📋 复制';
+          btn.setAttribute('aria-label', '复制代码');
+        }, 2000);
       });
     };
     pre.style.position = 'relative';
@@ -280,11 +306,23 @@ function addCopyButtons() {
 }
 
 // ========== 主题管理 ==========
+const UI_THEMES = ['light', 'dark', 'github', 'vuepress', 'gitbook', 'antd', 'tailwind', 'material'];
+const UI_THEME_ICONS = {
+  light: '🌞',
+  dark: '🌙',
+  github: '🐙',
+  vuepress: '💚',
+  gitbook: '📘',
+  antd: '🐜',
+  tailwind: '🌊',
+  material: '🎨',
+};
+
 function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   const toggleEl = document.getElementById('themeToggle');
   if (toggleEl) {
-    toggleEl.textContent = theme === 'dark' ? '☀️' : '🌓';
+    toggleEl.textContent = UI_THEME_ICONS[theme] || '🌓';
   }
 
   // 重新渲染 Mermaid（主题相关）
@@ -296,7 +334,8 @@ function applyTheme(theme) {
 
 function toggleTheme() {
   const current = settings.get('theme');
-  const next = current === 'dark' ? 'light' : 'dark';
+  const idx = UI_THEMES.indexOf(current);
+  const next = UI_THEMES[(idx + 1) % UI_THEMES.length];
   settings.set('theme', next);
   applyTheme(next);
 }
@@ -363,9 +402,13 @@ function createMdThemeSwitcher() {
   // 按钮点击切换下拉菜单
   const btn = wrapper.querySelector('.md-theme-switcher-btn');
   const dropdown = wrapper.querySelector('.md-theme-dropdown');
+  btn.setAttribute('aria-haspopup', 'listbox');
+  btn.setAttribute('aria-expanded', 'false');
+  btn.setAttribute('aria-label', '切换 Markdown 内容样式');
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
-    dropdown.classList.toggle('open');
+    const isOpen = dropdown.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(isOpen));
   });
 
   // 选项点击
@@ -378,10 +421,14 @@ function createMdThemeSwitcher() {
     });
   });
 
-  // 点击外部关闭下拉菜单
-  document.addEventListener('click', () => {
+  // 点击外部关闭下拉菜单（具名引用，可正确移除）
+  const closeDropdown = () => {
     dropdown.classList.remove('open');
-  });
+    btn.setAttribute('aria-expanded', 'false');
+  };
+  document.addEventListener('click', closeDropdown);
+  // 保存引用，供未来清理
+  wrapper._closeHandler = closeDropdown;
 
   toolbar.appendChild(wrapper);
 }
@@ -496,11 +543,14 @@ async function init() {
   applyMdTheme(savedMdTheme);
 
   // 5. 监听设置变更
+  // 注意：set(key,value) 传递 {key,value}，update(partial)/reset() 传递整个对象
   settings.onChange((change) => {
-    if (change.key === 'theme' || 'theme' in change) {
+    const themeChanged = change.key === 'theme' || Object.hasOwn(change, 'theme');
+    const mdThemeChanged = change.key === 'mdTheme' || Object.hasOwn(change, 'mdTheme');
+    if (themeChanged) {
       applyTheme(settings.get('theme'));
     }
-    if (change.key === 'mdTheme' || 'mdTheme' in change) {
+    if (mdThemeChanged) {
       applyMdTheme(settings.get('mdTheme') || 'orange');
     }
   });

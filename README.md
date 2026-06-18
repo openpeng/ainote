@@ -88,6 +88,25 @@ npm run preview
 
 ---
 
+## 📖 开发者文档
+
+| 文档 | 说明 |
+|------|------|
+| [DEVELOPER_GUIDE.md](./DEVELOPER_GUIDE.md) | 共建开发参考：渲染器开发、双端适配、API、测试、规范 |
+| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | 插件系统架构图 (Mermaid)，可直���渲染查看 |
+| [CONTRIBUTING.md](./CONTRIBUTING.md) | 原始贡献指南 |
+
+```bash
+# 本地开发
+npm install               # 安装依赖
+npm run dev               # 启动开发服务器
+npm test                  # 运行测试 (47 tests)
+npm run lint              # 代码检查
+npm run format            # 代码格式化
+```
+
+---
+
 ## 📁 项目结构
 
 ```
