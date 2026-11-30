@@ -47,6 +47,7 @@
 | `.geojson` `.topojson` | 地图可视化 |
 | `.adoc` `.asciidoc` | AsciiDoc 文档 |
 | `.json` | 可折叠 JSON 查看器 |
+| `.html` `.htm` `.xhtml` | 沙箱 iframe 页面预览（仅源码页） |
 
 ### 工具栏功能
 

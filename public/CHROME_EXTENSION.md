@@ -14,7 +14,7 @@
 - 自动渲染原始 `.md` 文件（智能跳过 GitHub/GitLab 等平台已渲染页面）
 - 渲染后自动展开目录面板（左侧浮动树形目录）
 - 支持 **8 种**图表引擎：Mermaid / PlantUML / Graphviz / D2 / WaveDrom / Nomnoml / Vega
-- 支持 **6 种**文件格式：`.md` / `.ipynb` / `.csv` `.tsv` / `.geojson` `.topojson` / `.adoc` `.asciidoc` / `.json`
+- 支持 **7 种**文件格式：`.md` / `.ipynb` / `.csv` `.tsv` / `.geojson` `.topojson` / `.adoc` `.asciidoc` / `.json` / `.html` `.htm` `.xhtml`（纯文本源码页用沙箱 iframe 渲染，正常网页不接管）
 - KaTeX 数学公式、Highlight.js 代码高亮
 - 编辑器模式（分屏实时预览）、PDF 导出
 - 本地化库（CSP 安全，无外部 CDN 依赖）

@@ -39,8 +39,13 @@
   }
 
   let originalContent = null;
+  let originalBodyStyle = null;   // 独立格式渲染会改写 body 内联样式，恢复时要还原
+  let bodyStyleCaptured = false;  // 是否已捕获 body 样式（null 也是合法值）
   let isRendered = false;
   let currentMarkdownText = ''; // 保存当前 Markdown 文本（用于编辑器模式）
+  // 扩展环境下设置异步加载，只有读回 chrome.storage 后才允许自动渲染，
+  // 否则用户关掉的「自动渲染」会在初始化瞬间被默认值绕过
+  let settingsReady = typeof chrome === 'undefined' || !chrome.storage;
   let settings = {
     autoRender: true,
     theme: 'orange',
@@ -92,12 +97,13 @@
       editorMode: false
     }, (items) => {
       settings = { ...settings, ...items };
+      settingsReady = true;
       if (isMdFile()) {
         addToolbar();
       } else if (isDrawioFile()) {
         renderDrawio();
       } else if (detectStandaloneFormat()) {
-        addStandaloneToolbar();
+        initStandaloneRenderer();
       }
     });
 
@@ -107,6 +113,10 @@
           renderDrawio();
         } else if (detectStandaloneFormat()) {
           renderStandaloneFormat();
+        } else if (isLiveHtmlPage()) {
+          // 正常网页不接管，避免页面被 Markdown 覆盖
+          sendResponse({ status: '当前是网页，无需渲染' });
+          return true;
         } else {
           renderMarkdown();
         }
@@ -132,7 +142,7 @@
     if (isMdFile()) {
       renderMarkdown();
     } else if (detectStandaloneFormat()) {
-      renderStandaloneFormat();
+      initStandaloneRenderer();
     }
   }
 
@@ -178,6 +188,12 @@
     return hasRenderedMarkdown();
   }
 
+  // .html/.htm 正常网页：不允许被当成 Markdown 内容替换
+  function isLiveHtmlPage() {
+    if (!/\.x?html?$/i.test(window.location.pathname)) return false;
+    return !detectStandaloneFormat();
+  }
+
   // 将 blob URL 转换为 raw URL
   function getRawUrl() {
     var url = window.location.href.split('#')[0]; // 去掉现有 hash
@@ -216,16 +232,52 @@
     return document.body.innerText || '';
   }
 
+  // 独立格式入口：声明 autoRender 的渲染器（如 HTML）直接渲染，其余先给工具栏
+  function initStandaloneRenderer() {
+    const renderer = detectStandaloneFormat();
+    if (!renderer) return;
+    if (renderer.autoRender && settings.autoRender && settingsReady) {
+      renderStandaloneFormat();
+    } else {
+      addStandaloneToolbar();
+    }
+  }
+
+  // 恢复独立格式渲染前的页面内容与 body 样式
+  function restoreStandalonePage() {
+    document.body.innerHTML = originalContent || '';
+    if (originalBodyStyle) {
+      document.body.setAttribute('style', originalBodyStyle);
+    } else {
+      document.body.removeAttribute('style');
+    }
+    originalBodyStyle = null;
+    bodyStyleCaptured = false;
+  }
+
+  // 重建独立格式工具栏：innerHTML 快照里的按钮没有事件监听，必须先移除再新建
+  function rebuildStandaloneToolbar() {
+    if (!detectStandaloneFormat()) return;
+    const staleToolbar = document.getElementById('ainote-toolbar');
+    if (staleToolbar) staleToolbar.remove();
+    addStandaloneToolbar();
+  }
+
   // ========== 独立文件格式渲染 ==========
+  let _standaloneRendering = false;
+
   async function renderStandaloneFormat() {
-    if (isRendered) return;
+    if (isRendered || _standaloneRendering) return;
     const renderer = detectStandaloneFormat();
     if (!renderer) return;
 
     const rawContent = getStandaloneContent();
     if (!rawContent) return;
 
+    _standaloneRendering = true;
     originalContent = document.body.innerHTML;
+    originalBodyStyle = document.body.getAttribute('style');
+    bodyStyleCaptured = true;
 
     // 显示加载提示
     document.body.innerHTML = `
@@ -257,12 +309,17 @@
       }
 
       isRendered = true;
+      // 渲染会重写 body，工具栏需重新挂载
+      if (!document.getElementById('ainote-toolbar')) addStandaloneToolbar();
       updateToolbarState();
 
     } catch (err) {
       console.error('AINote 独立格式渲染失败:', err);
-      document.body.innerHTML = originalContent || '';
+      restoreStandalonePage();
+      rebuildStandaloneToolbar();
       alert(`AINote 渲染失败: ${err.message}`);
+    } finally {
+      _standaloneRendering = false;
     }
   }
 
@@ -284,7 +341,7 @@
     bar.appendChild(btnReset);
     document.body.appendChild(bar);
 
-    setButtonVisible('ainote-btn-reset', false);
+    updateToolbarState();
   }
 
   // ========== Blob 页面工具栏（跳转 raw 渲染）==========
@@ -498,6 +555,7 @@
   // ========== 主渲染函数（编排器入口）==========
   async function renderMarkdown() {
     if (isRendered) return;
+    if (isLiveHtmlPage()) return; // 正常网页不做 Markdown 渲染
 
     const mdText = getMarkdownContent();
     if (!mdText) return;
@@ -926,9 +984,15 @@
       _themeSwitcherDocHandler = null;
     }
     if (originalContent) {
-      document.body.innerHTML = originalContent;
+      if (bodyStyleCaptured) {
+        restoreStandalonePage();
+      } else {
+        document.body.innerHTML = originalContent;
+      }
       isRendered = false;
       currentMarkdownText = '';
+      // 恢复后重新挂载独立格式工具栏，便于再次渲染
+      rebuildStandaloneToolbar();
       updateToolbarState();
     }
   }
@@ -1301,7 +1365,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       if (isMdFile()) addToolbar();
       else if (isDrawioFile()) renderDrawio();
-      else if (detectStandaloneFormat()) addStandaloneToolbar();
+      else if (detectStandaloneFormat()) initStandaloneRenderer();
       else if (isBlobMdPage()) addBlobToolbar();
       // 从 blob 页面跳转过来的自动渲染
       if (window.location.hash === '#ainote-render') {
@@ -1312,7 +1376,7 @@
   } else {
     if (isMdFile()) addToolbar();
     else if (isDrawioFile()) renderDrawio();
-    else if (detectStandaloneFormat()) addStandaloneToolbar();
+    else if (detectStandaloneFormat()) initStandaloneRenderer();
     else if (isBlobMdPage()) addBlobToolbar();
     // 从 blob 页面跳转过来的自动渲染
     if (window.location.hash === '#ainote-render') {

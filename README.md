@@ -22,7 +22,7 @@
 | **Nomnoml** | nomnoml | 简洁 UML 类图、关系图 |
 | **Vega** | vega-embed | 声明式数据可视化图表 |
 
-### 📄 文件格式支持（6 种）
+### 📄 文件格式支持（7 种）
 
 | 格式 | 说明 |
 |------|------|
@@ -32,6 +32,7 @@
 | **GeoJSON** (`.geojson` `.topojson`) | Leaflet 地图可视化 |
 | **AsciiDoc** (`.adoc` `.asciidoc`) | AsciiDoctor 文档渲染 |
 | **JSON** (`.json`) | 可折叠语法树查看器 |
+| **HTML** (`.html` `.htm` `.xhtml`) | 扩展：纯文本源码页（raw 链接等）用沙箱 iframe 渲染成真实页面 |
 
 ### 🖥️ 代码高亮
 
@@ -207,6 +208,14 @@ ainote/
 ---
 
 ## 📋 更新日志
+
+### v1.4.0 (2026-11)
+
+- 🆕 **HTML 文件渲染（Chrome 扩展）** — 打开 `raw` 链接等以纯文本返回的 `.html` `.htm` `.xhtml` 时，用沙箱 iframe 渲染成真实页面，不再原样输出源码
+  - 扩展新增 `renderers/renderer-html.js`，源码页自动渲染，「🔙 恢复」回到源码
+  - 注册表新增 `canHandle()` 二次校验：`Content-Type: text/html` 的正常网页、以及 Markdown 渲染路径一律不接管
+  - 预览 iframe 使用 `sandbox="allow-scripts"`（无同源权限），表单/弹窗/下载默认拦截
+- ✅ 新增 `tests/renderer-html.test.js`（扩展侧渲染器单测）
 
 ### v1.6.0 (2026-06)
 

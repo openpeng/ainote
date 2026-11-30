@@ -41,15 +41,17 @@ var AINoteRenderers = (function() {
 
     /**
      * 根据 URL 路径查找匹配的独立文件格式渲染器
+     * 渲染器可选实现 canHandle(path) 做二次校验（例如 HTML 只在源码页接管）
      * @param {string} path - window.location.pathname
      * @returns {Object|null} 匹配的渲染器，未匹配返回 null
      */
     getForFile: function(path) {
       for (var i = 0; i < _renderers.length; i++) {
         var r = _renderers[i];
-        if (r._standalone && r.filePattern && path.match(new RegExp(r.filePattern, 'i'))) {
-          return r;
-        }
+        if (!r._standalone || !r.filePattern) continue;
+        if (!path.match(new RegExp(r.filePattern, 'i'))) continue;
+        if (typeof r.canHandle === 'function' && !r.canHandle(path)) continue;
+        return r;
       }
       return null;
     },

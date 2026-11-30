@@ -1,6 +1,6 @@
 {
   "name": "ainote",
-  "version": "1.0.0",
+  "version": "1.4.0",
   "description": "AINote - 全能文件阅读器，支持 Markdown/JSON/CSV/IPYNB/GeoJSON/AsciiDoc，集成 Mermaid/PlantUML/Graphviz/D2/WaveDrom/Nomnoml/Vega 图表，KaTeX 公式，Shiki 代码高亮，编辑器模式，PDF 导出",
   "type": "module",
   "scripts": {
