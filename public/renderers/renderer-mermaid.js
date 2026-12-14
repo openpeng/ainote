@@ -7,7 +7,7 @@
     name: 'Mermaid',
     codeBlockLanguages: ['mermaid'],
     dependencies: [
-      'https://cdn.jsdelivr.net/npm/mermaid@11.6.0/dist/mermaid.min.js'
+      'https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.min.js'
     ],
 
     detect: function(container) {
